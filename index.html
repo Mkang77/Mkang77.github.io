@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="10km 45분 목표 3주 훈련 체크 앱" />
+  <link rel="manifest" href="manifest.json" />
+  <title>10K 45 챌린지 · 3주</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111827; --card2:#172033; --text:#e5e7eb; --muted:#9ca3af;
+      --line:#263146; --accent:#22c55e; --accent2:#38bdf8; --warn:#f59e0b;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Pretendard,Apple SD Gothic Neo,sans-serif;background:linear-gradient(180deg,#09111f,#0f172a 45%,#0b1220);color:var(--text)}
+    .wrap{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    h1{font-size:1.35rem;margin:0;font-weight:800}
+    .sub{color:var(--muted);font-size:.92rem;margin-top:4px}
+    .card{background:rgba(17,24,39,.92);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.22);backdrop-filter: blur(8px);}
+    .grid{display:grid;gap:14px}
+    .grid.two{grid-template-columns:1fr}
+    @media(min-width:860px){.grid.two{grid-template-columns:1.1fr .9fr}}
+    .mt{margin-top:14px}
+    label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:6px}
+    input,button{font:inherit}
+    input{
+      width:100%;background:#0b1324;border:1px solid var(--line);color:var(--text);
+      border-radius:12px;padding:11px 12px;outline:none
+    }
+    button{
+      border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;
+      background:#1f2937;color:var(--text)
+    }
+    .btn-primary{background:linear-gradient(135deg,#16a34a,#22c55e);color:#04110a}
+    .btn-ghost{background:#0b1324;border:1px solid var(--line)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row>*{flex:1}
+    .progress{
+      height:12px;background:#0b1324;border-radius:999px;overflow:hidden;border:1px solid var(--line)
+    }
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#38bdf8)}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+      font-size:.82rem;font-weight:700;background:#0b1324;border:1px solid var(--line);color:#d1d5db
+    }
+    .today-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+    .workout-name{font-size:1.08rem;font-weight:800}
+    .muted{color:var(--muted)}
+    .small{font-size:.86rem}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .metric{background:#0b1324;border:1px solid var(--line);border-radius:14px;padding:12px}
+    .metric .n{font-size:1.2rem;font-weight:800}
+    .metric .k{font-size:.82rem;color:var(--muted)}
+    .footer-note{font-size:.82rem;color:var(--muted);line-height:1.5}
+    .hr{height:1px;background:var(--line);margin:14px 0}
+    .day-card{
+      border:1px solid var(--line);border-radius:16px;padding:14px;background:#0b1324
+    }
+    .done{border-color:#14532d;background:#08150d}
+    .week-title{font-size:1.02rem;font-weight:800;margin:0 0 8px}
+    .day-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .day-title{font-weight:800}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#172033;color:#cbd5e1;font-size:.76rem}
+    .checkbox{display:flex;align-items:center;gap:8px}
+    .checkbox input{width:auto;transform:scale(1.2)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>10K 45 챌린지 · 3주</h1>
+        <div class="sub">목표 입력 · 하루 완료 체크만 저장하는 초경량 버전</div>
+      </div>
+      <div class="badge">Android 홈 화면 설치용</div>
+    </div>
+
+    <div class="grid two mt">
+      <section class="card">
+        <div class="today-title">
+          <div>
+            <div class="muted small">오늘의 훈련</div>
+            <div class="workout-name" id="todayName">시작일을 먼저 설정하세요</div>
+            <div class="muted" id="todayMeta">3주 훈련이 날짜에 맞춰 자동 배치됩니다.</div>
+          </div>
+          <div class="badge" id="todayBadge">대기</div>
+        </div>
+        <div class="hr"></div>
+        <div id="todayDesc" class="small muted">시작일을 정하면 오늘 해야 할 운동이 보입니다.</div>
+
+        <div class="mt row">
+          <div>
+            <label for="startDate">훈련 시작일</label>
+            <input id="startDate" type="date" />
+          </div>
+          <div>
+            <label for="goal">목표</label>
+            <input id="goal" type="text" value="10km 45:00" />
+          </div>
+        </div>
+
+        <div class="mt row">
+          <button class="btn-primary" id="saveSettingsBtn">저장</button>
+          <button class="btn-ghost" id="todayCompleteBtn">오늘 완료 체크</button>
+        </div>
+
+        <div class="mt footer-note">
+          저장되는 항목은 목표, 시작일, 각 날짜의 완료 여부뿐입니다.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="muted small">진행 현황</div>
+        <div class="summary mt">
+          <div class="metric"><div class="n" id="doneCount">0</div><div class="k">완료</div></div>
+          <div class="metric"><div class="n" id="remainCount">21</div><div class="k">남은 일수</div></div>
+          <div class="metric"><div class="n" id="goalView">10km 45:00</div><div class="k">목표</div></div>
+        </div>
+        <div class="mt progress"><div class="bar" id="progressBar"></div></div>
+        <div class="mt small muted" id="progressText">0 / 21일 완료</div>
+        <div class="hr"></div>
+        <div class="footer-note">
+          설치 방법: 이 폴더를 웹에 올린 뒤 Android Chrome에서 열고 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요.
+        </div>
+      </section>
+    </div>
+
+    <section class="card mt">
+      <div class="muted small">3주 훈련표</div>
+      <div id="planWrap" class="grid mt"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tenk45-pwa-3weeks-simple-v1";
+
+    const plan = [
+      [
+        {day:"월", title:"휴식", detail:"완전 휴식. 가벼운 스트레칭만.", type:"rest"},
+        {day:"화", title:"인터벌", detail:"400m × 6회 @ 1:50~1:48 / 세트 사이 200m 조깅", type:"quality"},
+        {day:"수", title:"이지런 6km", detail:"6:00~6:25/km", type:"easy"},
+        {day:"목", title:"템포런", detail:"20분 @ 5:08~5:10/km", type:"quality"},
+        {day:"금", title:"회복런 5km + 보강", detail:"6:15~6:40/km + 가벼운 하체 보강", type:"easy"},
+        {day:"토", title:"롱 이지런 10km", detail:"6:00~6:25/km", type:"long"},
+        {day:"일", title:"회복런 4~5km", detail:"아주 편하게 또는 휴식", type:"easy"}
+      ],
+      [
+        {day:"월", title:"휴식", detail:"완전 휴식.", type:"rest"},
+        {day:"화", title:"인터벌", detail:"800m × 4회 @ 3:42~3:40 / 세트 사이 2분 조깅", type:"quality"},
+        {day:"수", title:"이지런 7km", detail:"5:55~6:20/km", type:"easy"},
+        {day:"목", title:"템포런", detail:"10분 × 2세트 @ 5:00~5:05/km / 세트 사이 2~3분 조깅", type:"quality"},
+        {day:"금", title:"회복런 5km + 하체/코어", detail:"6:15~6:40/km + 코어/둔근 보강", type:"easy"},
+        {day:"토", title:"롱 이지런 11km", detail:"6:00~6:20/km", type:"long"},
+        {day:"일", title:"회복런 5km", detail:"또는 자전거/걷기 30~40분", type:"easy"}
+      ],
+      [
+        {day:"월", title:"휴식", detail:"완전 휴식.", type:"rest"},
+        {day:"화", title:"인터벌", detail:"1km × 5회 @ 4:42~4:38 / 세트 사이 2분 30초 조깅", type:"quality"},
+        {day:"수", title:"이지런 7km", detail:"5:55~6:20/km", type:"easy"},
+        {day:"목", title:"템포런", detail:"25분 연속 @ 4:58~5:03/km", type:"quality"},
+        {day:"금", title:"회복런 5~6km + 보강", detail:"6:15~6:40/km + 가벼운 근력 15분", type:"easy"},
+        {day:"토", title:"프로그레션 런 9km", detail:"5km easy → 2km @ 5:15~5:05 → 2km @ 4:50~4:45", type:"long"},
+        {day:"일", title:"10km 기록 측정", detail:"1km 4:38 → 2km 4:36 → 3~6km 4:33~4:35 → 7~10km 4:30 전후", type:"race"}
+      ]
+    ];
+
+    function getState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return {startDate:"", goal:"10km 45:00", done:{}};
+      try { return JSON.parse(raw); } catch(e){ return {startDate:"", goal:"10km 45:00", done:{}}; }
+    }
+    function saveState(state){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function formatDate(date){
+      const y = date.getFullYear();
+      const m = String(date.getMonth()+1).padStart(2,"0");
+      const d = String(date.getDate()).padStart(2,"0");
+      return `${y}-${m}-${d}`;
+    }
+    function parseDate(s){
+      if(!s) return null;
+      const [y,m,d] = s.split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+    function dayDiff(a,b){
+      const ms = 24*60*60*1000;
+      return Math.floor((new Date(b.getFullYear(),b.getMonth(),b.getDate()) - new Date(a.getFullYear(),a.getMonth(),a.getDate()))/ms);
+    }
+    function getPlanDate(startDateStr, index){
+      const d = parseDate(startDateStr);
+      if(!d) return "";
+      d.setDate(d.getDate()+index);
+      return formatDate(d);
+    }
+    function typeLabel(type){
+      return ({
+        rest:"휴식",
+        easy:"이지",
+        quality:"질주",
+        long:"롱런",
+        race:"테스트"
+      })[type] || "";
+    }
+
+    function render(){
+      const state = getState();
+      document.getElementById("startDate").value = state.startDate || "";
+      document.getElementById("goal").value = state.goal || "10km 45:00";
+      document.getElementById("goalView").textContent = state.goal || "10km 45:00";
+
+      const planWrap = document.getElementById("planWrap");
+      planWrap.innerHTML = "";
+
+      let doneCount = 0;
+      const today = new Date();
+      let todayEntry = null;
+
+      for(let w=0; w<3; w++){
+        const section = document.createElement("div");
+        section.className = "day-card";
+        const title = document.createElement("div");
+        title.className = "week-title";
+        title.textContent = `${w+1}주차`;
+        section.appendChild(title);
+
+        plan[w].forEach((item, dIdx) => {
+          const idx = w*7 + dIdx;
+          const planDate = state.startDate ? getPlanDate(state.startDate, idx) : "";
+          const isDone = !!state.done[idx];
+          if(isDone) doneCount++;
+
+          const card = document.createElement("div");
+          card.className = "day-card mt" + (isDone ? " done" : "");
+
+          const isToday = planDate && planDate === formatDate(today);
+          if(isToday) todayEntry = { ...item, idx, planDate, isDone };
+
+          card.innerHTML = `
+            <div class="day-head">
+              <div>
+                <div class="day-title">${item.day} · ${item.title}</div>
+                <div class="small muted">${planDate ? planDate + " · " : ""}${item.detail}</div>
+              </div>
+              <div class="row" style="align-items:center; gap:8px">
+                <span class="pill">${typeLabel(item.type)}</span>
+                <label class="checkbox small">
+                  <input type="checkbox" ${isDone ? "checked" : ""} data-idx="${idx}" />
+                  완료
+                </label>
+              </div>
+            </div>
+          `;
+          section.appendChild(card);
+        });
+
+        planWrap.appendChild(section);
+      }
+
+      const remainCount = Math.max(21 - doneCount, 0);
+      document.getElementById("doneCount").textContent = String(doneCount);
+      document.getElementById("remainCount").textContent = String(remainCount);
+      const pct = Math.round((doneCount / 21) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `${doneCount} / 21일 완료`;
+
+      const todayName = document.getElementById("todayName");
+      const todayMeta = document.getElementById("todayMeta");
+      const todayDesc = document.getElementById("todayDesc");
+      const todayBadge = document.getElementById("todayBadge");
+
+      if(!state.startDate){
+        todayName.textContent = "시작일을 먼저 설정하세요";
+        todayMeta.textContent = "예: 이번 주 월요일부터 시작";
+        todayDesc.textContent = "시작일을 저장하면 오늘 해야 할 훈련과 전체 3주 스케줄이 날짜에 맞춰 보입니다.";
+        todayBadge.textContent = "대기";
+      } else {
+        const start = parseDate(state.startDate);
+        const diff = dayDiff(start, today);
+        if(diff < 0){
+          todayName.textContent = "아직 시작 전입니다";
+          todayMeta.textContent = `시작일: ${state.startDate}`;
+          todayDesc.textContent = "시작일까지는 가볍게 몸을 푸세요.";
+          todayBadge.textContent = "시작 전";
+        } else if(diff > 20){
+          todayName.textContent = "3주 프로그램 완료";
+          todayMeta.textContent = `시작일: ${state.startDate}`;
+          todayDesc.textContent = "최종 기록을 확인해 보세요.";
+          todayBadge.textContent = "완료";
+        } else if(todayEntry){
+          todayName.textContent = `${diff+1}일차 · ${todayEntry.title}`;
+          todayMeta.textContent = `${todayEntry.planDate} · ${todayEntry.day}요일`;
+          todayDesc.textContent = todayEntry.detail;
+          todayBadge.textContent = todayEntry.isDone ? "완료됨" : "진행 중";
+        }
+      }
+
+      document.querySelectorAll('input[type="checkbox"][data-idx]').forEach(el => {
+        el.addEventListener("change", (e) => {
+          const idx = e.target.dataset.idx;
+          const state = getState();
+          if(e.target.checked) state.done[idx] = true;
+          else delete state.done[idx];
+          saveState(state);
+          render();
+        });
+      });
+    }
+
+    function todayIndexFromStart(startDateStr){
+      if(!startDateStr) return -1;
+      const start = parseDate(startDateStr);
+      if(!start) return -1;
+      const diff = dayDiff(start, new Date());
+      return (diff >= 0 && diff < 21) ? diff : -1;
+    }
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const state = getState();
+      state.startDate = document.getElementById("startDate").value;
+      state.goal = document.getElementById("goal").value || "10km 45:00";
+      saveState(state);
+      render();
+      alert("저장되었습니다.");
+    });
+
+    document.getElementById("todayCompleteBtn").addEventListener("click", () => {
+      const state = getState();
+      const idx = todayIndexFromStart(state.startDate);
+      if(idx < 0) return alert("오늘이 3주 훈련 기간 안에 없거나 시작일이 설정되지 않았습니다.");
+      state.done[idx] = true;
+      saveState(state);
+      render();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
